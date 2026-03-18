@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flashcard Review — Preply</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #f0f0ff 0%, #e8e8ff 100%);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #1a1a2e;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px;
+    }
+
+    header {
+      width: 100%;
+      max-width: 520px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+    header h1 { font-size: 22px; font-weight: 800; color: #4F46E5; }
+    .progress-text { font-size: 14px; color: #666; font-weight: 600; }
+
+    .progress-bar-wrap {
+      width: 100%;
+      max-width: 520px;
+      height: 6px;
+      background: #d0d0f0;
+      border-radius: 3px;
+      margin-bottom: 28px;
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #4F46E5, #7C3AED);
+      border-radius: 3px;
+      transition: width 0.3s ease;
+    }
+
+    /* Flashcard */
+    .scene {
+      width: 100%;
+      max-width: 520px;
+      height: 280px;
+      perspective: 900px;
+      cursor: pointer;
+      margin-bottom: 24px;
+    }
+    .card {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .card.flipped { transform: rotateY(180deg); }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border-radius: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 32px;
+      text-align: center;
+      box-shadow: 0 8px 32px rgba(79, 70, 229, 0.18);
+    }
+    .card-front {
+      background: white;
+    }
+    .card-back {
+      background: linear-gradient(135deg, #4F46E5, #7C3AED);
+      color: white;
+      transform: rotateY(180deg);
+    }
+
+    .card-hint {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-weight: 700;
+      color: #aaa;
+      margin-bottom: 16px;
+    }
+    .card-back .card-hint { color: rgba(255,255,255,0.6); }
+
+    .card-word {
+      font-size: 36px;
+      font-weight: 800;
+      color: #1a1a2e;
+      margin-bottom: 8px;
+      line-height: 1.2;
+    }
+    .card-back .card-word { color: white; font-size: 28px; }
+
+    .card-lang {
+      font-size: 12px;
+      color: #bbb;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .card-back .card-lang { color: rgba(255,255,255,0.5); }
+
+    .card-context {
+      font-size: 13px;
+      color: rgba(255,255,255,0.8);
+      margin-top: 12px;
+      font-style: italic;
+      max-width: 360px;
+      line-height: 1.5;
+    }
+
+    .answer-buttons {
+      display: flex;
+      gap: 14px;
+      width: 100%;
+      max-width: 520px;
+      margin-bottom: 16px;
+    }
+    .answer-buttons button {
+      flex: 1;
+      padding: 14px 0;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s, box-shadow 0.1s;
+    }
+    .answer-buttons button:hover { transform: translateY(-2px); box-shadow: 0 4px 16px rgba(0,0,0,0.15); }
+    .answer-buttons button:active { transform: translateY(0); }
+
+    #btn-wrong {
+      background: #fff;
+      color: #e53e3e;
+      border: 2px solid #FEB2B2;
+    }
+    #btn-correct {
+      background: #48BB78;
+      color: white;
+    }
+    #btn-master {
+      background: #4F46E5;
+      color: white;
+      max-width: 160px;
+    }
+
+    .tap-hint {
+      font-size: 12px;
+      color: #aaa;
+      margin-bottom: 4px;
+    }
+
+    /* Completion screen */
+    #done-screen {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 16px;
+      max-width: 420px;
+    }
+    .done-icon { font-size: 64px; }
+    #done-screen h2 { font-size: 26px; font-weight: 800; color: #4F46E5; }
+    #done-screen p { font-size: 15px; color: #555; line-height: 1.6; }
+    #done-screen .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 12px;
+      width: 100%;
+    }
+    .stat-box {
+      background: white;
+      border-radius: 12px;
+      padding: 14px 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    .stat-box .num { font-size: 28px; font-weight: 800; color: #4F46E5; }
+    .stat-box .lbl { font-size: 11px; color: #888; margin-top: 2px; }
+    #btn-restart {
+      padding: 12px 28px;
+      background: #4F46E5;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    #btn-restart:hover { background: #4338CA; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Flashcard Review</h1>
+    <span class="progress-text" id="progress-text">0 / 0</span>
+  </header>
+
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-fill" id="progress-fill" style="width:0%"></div>
+  </div>
+
+  <!-- Card -->
+  <div class="scene" id="scene">
+    <div class="card" id="card">
+      <div class="card-face card-front">
+        <div class="card-hint">What does this mean?</div>
+        <div class="card-word" id="front-word">—</div>
+        <div class="card-lang" id="front-translit" style="font-style:italic;color:#7C3AED;font-size:18px;margin-top:4px;"></div>
+        <div class="card-lang" id="front-lang"></div>
+      </div>
+      <div class="card-face card-back">
+        <div class="card-hint">Definition</div>
+        <div class="card-word" id="back-def">—</div>
+        <div class="card-context" id="back-context"></div>
+      </div>
+    </div>
+  </div>
+
+  <p class="tap-hint" id="tap-hint">Click the card to reveal the definition</p>
+
+  <div class="answer-buttons" id="answer-buttons" style="display:none">
+    <button id="btn-wrong">✗ Didn't know</button>
+    <button id="btn-correct">✓ Got it!</button>
+    <button id="btn-master">⭐ Mastered</button>
+  </div>
+
+  <!-- Done screen -->
+  <div id="done-screen">
+    <div class="done-icon">🎉</div>
+    <h2>Session complete!</h2>
+    <p id="done-summary"></p>
+    <div class="stats-grid">
+      <div class="stat-box"><div class="num" id="stat-reviewed">0</div><div class="lbl">Reviewed</div></div>
+      <div class="stat-box"><div class="num" id="stat-correct">0</div><div class="lbl">Correct</div></div>
+      <div class="stat-box"><div class="num" id="stat-mastered">0</div><div class="lbl">Mastered</div></div>
+    </div>
+    <button id="btn-restart">Review Again</button>
+  </div>
+
+  <script src="flashcards.js"></script>
+</body>
+</html>

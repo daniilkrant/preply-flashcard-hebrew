@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Preply Flashcards — Settings</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #f8f8fc;
+      color: #1a1a2e;
+      padding: 32px;
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    h1 { font-size: 22px; font-weight: 800; color: #4F46E5; margin-bottom: 4px; }
+    .subtitle { font-size: 13px; color: #888; margin-bottom: 28px; }
+
+    .section {
+      background: white;
+      border-radius: 14px;
+      padding: 20px 24px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.07);
+    }
+    .section h2 {
+      font-size: 14px;
+      font-weight: 700;
+      color: #4F46E5;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 16px;
+    }
+
+    .field {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+    .field:last-child { margin-bottom: 0; }
+
+    .field-label { font-size: 14px; color: #333; }
+    .field-desc { font-size: 12px; color: #999; margin-top: 2px; }
+
+    .field input[type="number"],
+    .field select {
+      padding: 7px 10px;
+      border: 1px solid #d0d0e0;
+      border-radius: 7px;
+      font-size: 14px;
+      background: #f8f8fc;
+      outline: none;
+      width: 80px;
+      text-align: center;
+    }
+    .field input[type="number"]:focus,
+    .field select:focus { border-color: #4F46E5; }
+
+    .toggle {
+      position: relative;
+      width: 44px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+    .toggle input { opacity: 0; width: 0; height: 0; }
+    .toggle-slider {
+      position: absolute;
+      inset: 0;
+      background: #d0d0e0;
+      border-radius: 24px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .toggle-slider::before {
+      content: "";
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      background: white;
+      border-radius: 50%;
+      top: 3px;
+      left: 3px;
+      transition: transform 0.2s;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+    .toggle input:checked + .toggle-slider { background: #4F46E5; }
+    .toggle input:checked + .toggle-slider::before { transform: translateX(20px); }
+
+    #save-btn {
+      width: 100%;
+      padding: 13px;
+      background: #4F46E5;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    #save-btn:hover { background: #4338CA; }
+
+    #status {
+      text-align: center;
+      font-size: 13px;
+      color: #48BB78;
+      font-weight: 600;
+      margin-top: 10px;
+      height: 20px;
+    }
+
+    .danger-zone {
+      border: 2px solid #FEB2B2;
+    }
+    .danger-zone h2 { color: #e53e3e; }
+    #clear-btn {
+      padding: 9px 16px;
+      background: white;
+      color: #e53e3e;
+      border: 2px solid #FEB2B2;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    #clear-btn:hover { background: #FFF5F5; }
+  </style>
+</head>
+<body>
+  <h1>Settings</h1>
+  <p class="subtitle">Configure your Preply Flashcards extension</p>
+
+  <div class="section">
+    <h2>Review Reminders</h2>
+
+    <div class="field">
+      <div>
+        <div class="field-label">Enable notifications</div>
+        <div class="field-desc">Receive periodic reminders to review flashcards</div>
+      </div>
+      <label class="toggle">
+        <input type="checkbox" id="notifications-enabled" />
+        <span class="toggle-slider"></span>
+      </label>
+    </div>
+
+    <div class="field">
+      <div>
+        <div class="field-label">Reminder interval (hours)</div>
+        <div class="field-desc">How often to receive review reminders (1–24)</div>
+      </div>
+      <input type="number" id="interval-hours" min="1" max="24" value="3" />
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>Vocabulary Detection</h2>
+
+    <div class="field">
+      <div>
+        <div class="field-label">Auto-detect from tutor messages</div>
+        <div class="field-desc">Automatically capture vocabulary patterns from chat</div>
+      </div>
+      <label class="toggle">
+        <input type="checkbox" id="auto-detect" checked />
+        <span class="toggle-slider"></span>
+      </label>
+    </div>
+  </div>
+
+  <div class="section danger-zone">
+    <h2>Danger Zone</h2>
+    <div class="field">
+      <div>
+        <div class="field-label">Clear all flashcards</div>
+        <div class="field-desc">Permanently delete all stored cards</div>
+      </div>
+      <button id="clear-btn">Clear all</button>
+    </div>
+  </div>
+
+  <button id="save-btn">Save Settings</button>
+  <div id="status"></div>
+
+  <script src="options.js"></script>
+</body>
+</html>

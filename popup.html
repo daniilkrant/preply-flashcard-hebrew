@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Preply Flashcards</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      width: 360px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 14px;
+      background: #f8f8fc;
+      color: #1a1a2e;
+    }
+
+    header {
+      background: linear-gradient(135deg, #4F46E5, #7C3AED);
+      color: white;
+      padding: 14px 16px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    header h1 { font-size: 16px; font-weight: 700; letter-spacing: 0.3px; }
+    header .badge {
+      background: rgba(255,255,255,0.25);
+      border-radius: 12px;
+      padding: 2px 9px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      padding: 10px 12px;
+      background: white;
+      border-bottom: 1px solid #e5e5f0;
+    }
+    .toolbar button {
+      flex: 1;
+      padding: 7px 0;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      transition: background 0.15s;
+    }
+    #btn-review {
+      background: #4F46E5;
+      color: white;
+    }
+    #btn-review:hover { background: #4338CA; }
+    #btn-scan {
+      background: #f0f0f8;
+      color: #4F46E5;
+    }
+    #btn-scan:hover { background: #e0e0f0; }
+    #btn-scan.scanning {
+      background: #fef3c7;
+      color: #d97706;
+      cursor: default;
+      animation: pulse 1.5s infinite;
+    }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.6} }
+    #btn-options {
+      background: #f0f0f8;
+      color: #4F46E5;
+      flex: 0 0 auto;
+      padding: 7px 12px;
+    }
+    #btn-options:hover { background: #e0e0f0; }
+
+    .add-form {
+      padding: 10px 12px;
+      background: white;
+      border-bottom: 1px solid #e5e5f0;
+    }
+    .add-form label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: #666;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+    }
+    .add-row {
+      display: flex;
+      gap: 6px;
+    }
+    .add-row input {
+      flex: 1;
+      padding: 6px 8px;
+      border: 1px solid #d0d0e0;
+      border-radius: 5px;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .add-row input:focus { border-color: #4F46E5; }
+    .add-row button {
+      padding: 6px 12px;
+      background: #4F46E5;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .add-row button:hover { background: #4338CA; }
+
+    .filter-bar {
+      padding: 8px 12px;
+      background: #f8f8fc;
+      border-bottom: 1px solid #e5e5f0;
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .filter-bar input {
+      flex: 1;
+      padding: 5px 8px;
+      border: 1px solid #d0d0e0;
+      border-radius: 5px;
+      font-size: 12px;
+      background: white;
+      outline: none;
+    }
+    .filter-bar input:focus { border-color: #4F46E5; }
+    .filter-bar select {
+      padding: 5px 6px;
+      border: 1px solid #d0d0e0;
+      border-radius: 5px;
+      font-size: 12px;
+      background: white;
+      outline: none;
+    }
+
+    #card-list {
+      max-height: 340px;
+      overflow-y: auto;
+    }
+
+    .card-item {
+      padding: 10px 12px;
+      border-bottom: 1px solid #eeeef8;
+      background: white;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      transition: background 0.1s;
+    }
+    .card-item:hover { background: #f4f4fc; }
+    .card-item.mastered { opacity: 0.5; }
+
+    .card-body { flex: 1; min-width: 0; }
+    .card-word {
+      font-weight: 700;
+      font-size: 14px;
+      color: #1a1a2e;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .card-translit {
+      font-size: 12px;
+      color: #7C3AED;
+      font-style: italic;
+      margin-top: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .card-def {
+      font-size: 12px;
+      color: #555;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .card-meta {
+      font-size: 10px;
+      color: #999;
+      margin-top: 3px;
+    }
+
+    .card-actions { display: flex; gap: 4px; flex-shrink: 0; }
+    .card-actions button {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 14px;
+      padding: 2px 4px;
+      border-radius: 4px;
+      transition: background 0.1s;
+      line-height: 1;
+    }
+    .card-actions button:hover { background: #e8e8f8; }
+
+    .empty {
+      text-align: center;
+      padding: 32px 16px;
+      color: #999;
+      font-size: 13px;
+    }
+    .empty .icon { font-size: 32px; margin-bottom: 8px; }
+
+    #status-bar {
+      padding: 6px 12px;
+      font-size: 11px;
+      color: #888;
+      background: #f8f8fc;
+      border-top: 1px solid #e5e5f0;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Preply Flashcards</h1>
+    <span class="badge" id="header-count">0 cards</span>
+  </header>
+
+  <div class="toolbar">
+    <button id="btn-review">Review Now</button>
+    <button id="btn-scan">Scan History</button>
+    <button id="btn-cancel-scan" style="display:none;flex:1;padding:7px 0;border:none;border-radius:6px;cursor:pointer;font-size:13px;font-weight:600;background:#fee2e2;color:#dc2626;">✕ Cancel</button>
+    <button id="btn-options">⚙</button>
+  </div>
+
+  <div class="add-form">
+    <label>Add word manually</label>
+    <div class="add-row">
+      <input id="input-word" type="text" placeholder="Word / phrase" />
+      <input id="input-def" type="text" placeholder="Definition" />
+      <button id="btn-add">+</button>
+    </div>
+  </div>
+
+  <div class="filter-bar">
+    <input id="search" type="text" placeholder="Search cards…" />
+    <select id="filter-status">
+      <option value="all">All</option>
+      <option value="active">Active</option>
+      <option value="mastered">Mastered</option>
+    </select>
+  </div>
+
+  <div id="card-list"></div>
+
+  <div id="status-bar">Loading…</div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
